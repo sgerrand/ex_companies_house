@@ -34,6 +34,12 @@ Activated by `bin/setup`. Hooks run in parallel on staged files:
 - `check-release-please-manifest` — validates `.release-please-manifest.json`
 - `markdownlint` — runs `mado check` on staged `*.md` files (config in `mado.toml`)
 
+### CI
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`.
+
+- The test matrix starts at OTP 26. OTP 25 no longer gets fixes, and Hex has no OTP 25 builds for the Ubuntu 26.04 runners that `ubuntu-latest` uses.
+
 ## Architecture
 
 This is an Elixir HTTP client library for the [Companies House API](https://developer-specs.company-information.service.gov.uk/) (UK government company data). It is structured in layers:
