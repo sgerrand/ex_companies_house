@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](http://semver.org/).
 
 <!-- %% CHANGELOG_ENTRIES %% -->
 
+## [0.4.3](https://github.com/sgerrand/ex_companies_house/compare/v0.4.2...v0.4.3) (2026-12-20)
+
+
+### Fixed
+
+* **deps:** bump telemetry from 1.4.2 to 1.4.3 ([#121](https://github.com/sgerrand/ex_companies_house/issues/121)) ([a2436f9](https://github.com/sgerrand/ex_companies_house/commit/a2436f90b789b55f31bbd35601c0052be2c146a7))
+
 ## [0.4.2](https://github.com/sgerrand/ex_companies_house/compare/v0.4.1...v0.4.2) (2026-10-27)
 
 

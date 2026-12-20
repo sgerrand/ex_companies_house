@@ -2,7 +2,7 @@ defmodule CompaniesHouse.MixProject do
   use Mix.Project
 
   @repo_url "https://github.com/sgerrand/ex_companies_house"
-  @version "0.4.2"
+  @version "0.4.3"
 
   def project do
     [
