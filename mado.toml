@@ -1,5 +1,5 @@
 # Exclude generated/vendored files and content not authored in this repo.
-# `_build/` and `deps/` are already covered by .gitignore (respect-gitignore = true).
+# `_build/` and `deps/` are skipped because mado respects .gitignore by default.
 [lint]
 exclude = [
   "**/CHANGELOG.md",
