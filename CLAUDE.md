@@ -39,6 +39,7 @@ Activated by `bin/setup`. Hooks run in parallel on staged files:
 `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`.
 
 - `Required` is the merge gate. The `main` ruleset requires it, along with `Report Mix Dependencies`. It runs with `if: always()` and fails if any job in its `needs` failed or was cancelled. Without that, a failed job would make `Required` skip, and GitHub counts a skipped required check as passing. Add every new job that should block merges to its `needs`.
+- `Lint` runs `mix deps.get --check-locked`, `mix format --check-formatted`, `mix deps.unlock --check-unused` and `mix credo --strict`. Like `coverage`, `docs` and `dialyzer`, it gets its Elixir and OTP versions from `.tool-versions`. The test matrix only compiles code and runs tests.
 - The test matrix starts at OTP 26. OTP 25 no longer gets fixes, and Hex has no OTP 25 builds for the Ubuntu 26.04 runners that `ubuntu-latest` uses.
 
 ## Architecture
