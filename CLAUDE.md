@@ -11,7 +11,7 @@ bin/setup   # installs Homebrew tools and activates Lefthook pre-commit hooks
 mix setup   # fetches Elixir dependencies
 ```
 
-`bin/setup` requires [Homebrew](https://brew.sh) and installs: `actionlint`, `check-jsonschema`, `lefthook`, and `mado` (via the `akiomik/mado` tap).
+`bin/setup` requires [Homebrew](https://brew.sh) and installs: `arbitre`, `check-jsonschema`, `lefthook`, and `mado` (via the `akiomik/mado` tap).
 
 ### Commands
 
@@ -27,7 +27,7 @@ mix setup   # fetches Elixir dependencies
 Activated by `bin/setup`. Hooks run in parallel on staged files:
 
 - `mix-format` — checks `*.{ex,exs}` are formatted
-- `actionlint` — lints GitHub Actions workflow files
+- `arbitre` — lints GitHub Actions workflow files
 - `check-github-workflows` — validates workflow files against JSON schema
 - `check-dependabot` — validates `.github/dependabot.yml` against JSON schema
 - `check-release-please-config` — validates `release-please-config.json`

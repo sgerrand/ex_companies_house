@@ -121,7 +121,7 @@ bin/setup
 mix setup
 ```
 
-`bin/setup` installs the pre-commit hook tools (`actionlint`, `check-jsonschema`, `lefthook`, `markdownlint-cli2`) and activates the hooks. `mix setup` fetches Elixir dependencies.
+`bin/setup` installs the pre-commit hook tools (`arbitre`, `check-jsonschema`, `lefthook`, `markdownlint-cli2`) and activates the hooks. `mix setup` fetches Elixir dependencies.
 
 ### Common commands
 
