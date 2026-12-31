@@ -1,10 +1,14 @@
 defmodule CompaniesHouse.Client.ReqTest do
   use ExUnit.Case, async: false
 
+  import Req.Test, only: [verify_on_exit!: 1]
+
   doctest CompaniesHouse.Client.Req
 
   alias CompaniesHouse.Client
   alias CompaniesHouse.Client.Req, as: ReqClient
+
+  setup :verify_on_exit!
 
   setup do
     api_key = "some API key"
@@ -70,11 +74,12 @@ defmodule CompaniesHouse.Client.ReqTest do
   end
 
   describe "get/2" do
-    setup [:setup_bypass]
+    setup [:setup_request]
 
     @tag path: "/get"
     test "requests expected path", c do
-      Bypass.expect(c.bypass, "GET", c[:path], fn conn ->
+      Req.Test.expect(ReqClient, fn conn ->
+        assert {conn.method, conn.request_path} == {"GET", c.path}
         assert ["Basic c29tZSBBUEkga2V5"] == Plug.Conn.get_req_header(conn, "authorization")
         Plug.Conn.send_resp(conn, 200, "fetched")
       end)
@@ -85,11 +90,12 @@ defmodule CompaniesHouse.Client.ReqTest do
   end
 
   describe "get/3" do
-    setup [:setup_bypass]
+    setup [:setup_request]
 
     @tag path: "/get"
     test "requests expected path", c do
-      Bypass.expect(c.bypass, "GET", c[:path], fn conn ->
+      Req.Test.expect(ReqClient, fn conn ->
+        assert {conn.method, conn.request_path} == {"GET", c.path}
         assert ["Basic c29tZSBBUEkga2V5"] == Plug.Conn.get_req_header(conn, "authorization")
         assert conn.query_string == "some=params"
         Plug.Conn.send_resp(conn, 200, "fetched")
@@ -102,8 +108,9 @@ defmodule CompaniesHouse.Client.ReqTest do
 
   describe "network errors" do
     test "handles connection failures" do
-      # Point to non-existent server on localhost port 1
-      url = "http://localhost:1/some-endpoint"
+      Req.Test.expect(ReqClient, &Req.Test.transport_error(&1, :econnrefused))
+
+      url = "http://localhost/some-endpoint"
       client = %Client{environment: :sandbox}
 
       assert {:error, %{reason: :econnrefused}} = ReqClient.get(url, client)
@@ -111,11 +118,12 @@ defmodule CompaniesHouse.Client.ReqTest do
   end
 
   describe "error handling" do
-    setup [:setup_bypass]
+    setup [:setup_request]
 
     @tag path: "/error"
     test "handles non-200 responses", c do
-      Bypass.expect(c.bypass, "GET", c[:path], fn conn ->
+      Req.Test.expect(ReqClient, fn conn ->
+        assert {conn.method, conn.request_path} == {"GET", c.path}
         Plug.Conn.send_resp(conn, 500, ~s({"error": "Internal server error"}))
       end)
 
@@ -126,7 +134,8 @@ defmodule CompaniesHouse.Client.ReqTest do
 
     @tag path: "/json-error"
     test "handles malformed JSON", c do
-      Bypass.expect(c.bypass, "GET", c[:path], fn conn ->
+      Req.Test.expect(ReqClient, fn conn ->
+        assert {conn.method, conn.request_path} == {"GET", c.path}
         Plug.Conn.send_resp(conn, 200, "{malformed json")
       end)
 
@@ -136,20 +145,7 @@ defmodule CompaniesHouse.Client.ReqTest do
     end
   end
 
-  defp setup_bypass(%{path: path}) do
-    bypass = Bypass.open()
-    client = %Client{environment: :sandbox}
-    req = ReqClient.new(client)
-
-    url =
-      case path do
-        nil ->
-          "http://localhost:#{bypass.port}"
-
-        _ ->
-          "http://localhost:#{bypass.port}#{path}"
-      end
-
-    [bypass: bypass, client: client, req: req, url: url]
+  defp setup_request(%{path: path}) do
+    [client: %Client{environment: :sandbox}, url: "http://localhost#{path}"]
   end
 end

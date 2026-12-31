@@ -75,7 +75,7 @@ The legacy `RELEASE_PLEASE_PAT` secret is no longer used. Config/manifest paths 
 
 ## Testing
 
-Tests use **Mox** for unit tests (mock the `Client` behaviour) and **Bypass** for integration tests against `Client.Req` (real HTTP against a local server). The mock is configured in `config/config.exs` for the test environment.
+Tests use **Mox** for unit tests (mock the `Client` behaviour) and **`Req.Test`** for tests of `Client.Req`. `test/test_helper.exs` makes Req send every request to `Req.Test`, so no test reaches the network: set each expected request with `Req.Test.expect/2`. The mock is configured in `config/config.exs` for the test environment.
 
 - Tests that mutate application env must use `async: false`.
 - List endpoints extract the `items` key automatically; tests should reflect this.
