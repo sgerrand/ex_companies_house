@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](http://semver.org/).
 
 <!-- %% CHANGELOG_ENTRIES %% -->
 
+## [0.4.4](https://github.com/sgerrand/ex_companies_house/compare/v0.4.3...v0.4.4) (2027-01-02)
+
+
+### Fixed
+
+* **deps:** clear security advisories and audit packages in CI ([#132](https://github.com/sgerrand/ex_companies_house/issues/132)) ([c580a3f](https://github.com/sgerrand/ex_companies_house/commit/c580a3fc73e47686c34f8bcd32395d2698e32b84))
+
 ## [0.4.3](https://github.com/sgerrand/ex_companies_house/compare/v0.4.2...v0.4.3) (2026-12-20)
 
 
