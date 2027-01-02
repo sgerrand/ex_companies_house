@@ -19,6 +19,7 @@ mix setup   # fetches Elixir dependencies
 - Run single test: `mix test path/to/test_file.exs:line_number`
 - Run specific test file: `mix test path/to/test_file.exs`
 - Lint: `mix credo`
+- Check for retired packages and security advisories: `mix hex.audit` (fix with `mix deps.update <package>`)
 - Format: `mix format`
 - Test coverage: `mix coveralls`
 
@@ -39,7 +40,7 @@ Activated by `bin/setup`. Hooks run in parallel on staged files:
 `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`.
 
 - `Required` is the merge gate. The `main` ruleset requires it, along with `Report Mix Dependencies`. It runs with `if: always()` and fails if any job in its `needs` failed or was cancelled. Without that, a failed job would make `Required` skip, and GitHub counts a skipped required check as passing. Add every new job that should block merges to its `needs`.
-- `Lint` runs `mix deps.get --check-locked`, `mix format --check-formatted`, `mix deps.unlock --check-unused` and `mix credo --strict`. Like `coverage`, `docs` and `dialyzer`, it gets its Elixir and OTP versions from `.tool-versions`. The test matrix only compiles code and runs tests. The lock check must stay first: a plain `mix deps.get` can rewrite an outdated `mix.lock`, and the check would then pass.
+- `Lint` runs `mix deps.get --check-locked`, `mix format --check-formatted`, `mix deps.unlock --check-unused`, `mix hex.audit` and `mix credo --strict`. Like `coverage`, `docs` and `dialyzer`, it gets its Elixir and OTP versions from `.tool-versions`. The test matrix only compiles code and runs tests. The lock check must stay first: a plain `mix deps.get` can rewrite an outdated `mix.lock`, and the check would then pass.
 - The test matrix is a plain `include` list of Elixir/OTP pairs. To test a new Elixir or OTP version, add the pairs you want. There is no exclude list to update.
 - The test matrix starts at OTP 26. OTP 25 no longer gets fixes, and Hex has no OTP 25 builds for the Ubuntu 26.04 runners that `ubuntu-latest` uses.
 - Cache keys use the versions that were actually installed (`steps.setup-beam.outputs.otp-version` and `elixir-version`), not matrix values such as `1.20`. That way a new patch release starts with a fresh `_build`. Give the setup step `id: setup-beam` in any new job.
@@ -75,7 +76,7 @@ The legacy `RELEASE_PLEASE_PAT` secret is no longer used. Config/manifest paths 
 
 ## Testing
 
-Tests use **Mox** for unit tests (mock the `Client` behaviour) and **Bypass** for integration tests against `Client.Req` (real HTTP against a local server). The mock is configured in `config/config.exs` for the test environment.
+Tests use **Mox** for unit tests (mock the `Client` behaviour) and **`Req.Test`** for tests of `Client.Req`. `test/test_helper.exs` makes Req send every request to `Req.Test`, so no test reaches the network: set each expected request with `Req.Test.expect/2`. The mock is configured in `config/config.exs` for the test environment.
 
 - Tests that mutate application env must use `async: false`.
 - List endpoints extract the `items` key automatically; tests should reflect this.
