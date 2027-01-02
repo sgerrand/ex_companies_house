@@ -1,10 +1,14 @@
 defmodule CompaniesHouse.TelemetryTest do
   use ExUnit.Case, async: false
 
+  import Req.Test, only: [verify_on_exit!: 1]
+
   alias CompaniesHouse.Client
   alias CompaniesHouse.Client.Req, as: ReqClient
 
   @handler_id "companies-house-telemetry-test"
+
+  setup :verify_on_exit!
 
   setup do
     Application.put_env(:companies_house, :api_key, "test-key")
@@ -18,7 +22,7 @@ defmodule CompaniesHouse.TelemetryTest do
   end
 
   describe "[:companies_house, :request, :start]" do
-    setup [:setup_bypass]
+    setup [:setup_request]
 
     @tag path: "/company/12345678"
     test "emits start event before the request", c do
@@ -29,7 +33,8 @@ defmodule CompaniesHouse.TelemetryTest do
         self()
       )
 
-      Bypass.expect_once(c.bypass, "GET", c.path, fn conn ->
+      Req.Test.expect(ReqClient, fn conn ->
+        assert {conn.method, conn.request_path} == {"GET", c.path}
         Plug.Conn.resp(conn, 200, ~s({}))
       end)
 
@@ -43,7 +48,7 @@ defmodule CompaniesHouse.TelemetryTest do
   end
 
   describe "[:companies_house, :request, :stop]" do
-    setup [:setup_bypass]
+    setup [:setup_request]
 
     @tag path: "/company/12345678"
     test "emits stop event with status after successful request", c do
@@ -54,7 +59,8 @@ defmodule CompaniesHouse.TelemetryTest do
         self()
       )
 
-      Bypass.expect_once(c.bypass, "GET", c.path, fn conn ->
+      Req.Test.expect(ReqClient, fn conn ->
+        assert {conn.method, conn.request_path} == {"GET", c.path}
         Plug.Conn.resp(conn, 200, ~s({"company_name": "Test Ltd"}))
       end)
 
@@ -77,7 +83,8 @@ defmodule CompaniesHouse.TelemetryTest do
         self()
       )
 
-      Bypass.expect_once(c.bypass, "GET", c.path, fn conn ->
+      Req.Test.expect(ReqClient, fn conn ->
+        assert {conn.method, conn.request_path} == {"GET", c.path}
         Plug.Conn.resp(conn, 404, ~s({"error": "not found"}))
       end)
 
@@ -97,11 +104,12 @@ defmodule CompaniesHouse.TelemetryTest do
         self()
       )
 
-      # Port 1 refuses connections immediately
-      client = %Client{environment: :sandbox}
-      ReqClient.get("http://localhost:1/company/12345678", client)
+      Req.Test.expect(ReqClient, &Req.Test.transport_error(&1, :econnrefused))
 
-      assert_receive {:telemetry_exception, measurements, metadata}, 15_000
+      client = %Client{environment: :sandbox}
+      ReqClient.get("http://localhost/company/12345678", client)
+
+      assert_receive {:telemetry_exception, measurements, metadata}
       assert is_integer(measurements.duration)
       assert metadata.method == :get
       assert metadata.kind == :error
@@ -147,10 +155,7 @@ defmodule CompaniesHouse.TelemetryTest do
     send(test_pid, {:telemetry_exception, measurements, metadata})
   end
 
-  defp setup_bypass(%{path: path}) do
-    bypass = Bypass.open()
-    client = %Client{environment: :sandbox}
-    url = "http://localhost:#{bypass.port}#{path}"
-    [bypass: bypass, client: client, url: url]
+  defp setup_request(%{path: path}) do
+    [client: %Client{environment: :sandbox}, url: "http://localhost#{path}"]
   end
 end
